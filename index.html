@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Students</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --background: #ffffff;
+      --foreground: #09090b;
+      --muted: #f4f4f5;
+      --muted-foreground: #71717a;
+      --border: #e4e4e7;
+      --input: #e4e4e7;
+      --ring: #a1a1aa;
+      --primary: #18181b;
+      --primary-foreground: #fafafa;
+      --destructive: #dc2626;
+      --radius: 0.5rem;
+      --warn-bg: #fef3c7;
+      --warn-fg: #92400e;
+      --ok-bg: #dcfce7;
+      --ok-fg: #166534;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        color-scheme: dark;
+        --background: #09090b;
+        --foreground: #fafafa;
+        --muted: #27272a;
+        --muted-foreground: #a1a1aa;
+        --border: #27272a;
+        --input: #3f3f46;
+        --ring: #71717a;
+        --primary: #fafafa;
+        --primary-foreground: #18181b;
+        --destructive: #f87171;
+        --warn-bg: #422006;
+        --warn-fg: #fcd34d;
+        --ok-bg: #052e16;
+        --ok-fg: #86efac;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--background);
+      color: var(--foreground);
+      font: 14px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 40px 20px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+
+    .sub {
+      color: var(--muted-foreground);
+      margin: 2px 0 0;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 16px;
+      border-radius: calc(var(--radius) - 2px);
+      border: 1px solid transparent;
+      font: inherit;
+      font-weight: 500;
+      cursor: pointer;
+      background: var(--primary);
+      color: var(--primary-foreground);
+      transition: opacity .15s, background .15s;
+    }
+
+    .btn:hover {
+      opacity: .9;
+    }
+
+    .btn.outline {
+      background: var(--background);
+      color: var(--foreground);
+      border-color: var(--input);
+    }
+
+    .btn.outline:hover {
+      background: var(--muted);
+      opacity: 1;
+    }
+
+    .btn.ghost {
+      background: transparent;
+      color: var(--foreground);
+      height: 32px;
+      padding: 0 10px;
+    }
+
+    .btn.ghost:hover {
+      background: var(--muted);
+      opacity: 1;
+    }
+
+    .btn.ghost.danger {
+      color: var(--destructive);
+    }
+
+    .btn.destructive {
+      background: var(--destructive);
+      color: #fff;
+    }
+
+    .btn:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--ring);
+      outline-offset: 2px;
+    }
+
+    .card {
+      border: 1px solid var(--border);
+      border-radius: calc(var(--radius) + 4px);
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 760px;
+    }
+
+    th {
+      text-align: left;
+      font-weight: 500;
+      color: var(--muted-foreground);
+      height: 44px;
+      padding: 0 16px;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tbody tr:hover {
+      background: color-mix(in srgb, var(--muted) 50%, transparent);
+    }
+
+    td.id {
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    td.actions {
+      text-align: right;
+      white-space: nowrap;
+      width: 1%;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted-foreground);
+      padding: 48px 16px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 9999px;
+      padding: 2px 10px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .badge.Pending {
+      background: var(--warn-bg);
+      color: var(--warn-fg);
+    }
+
+    .badge.Completed {
+      background: var(--ok-bg);
+      color: var(--ok-fg);
+    }
+
+    .note {
+      margin: 12px 2px 0;
+      color: var(--muted-foreground);
+      font-size: 12px;
+      min-height: 18px;
+    }
+
+    .note.error {
+      color: var(--destructive);
+    }
+
+    dialog {
+      width: min(480px, calc(100vw - 32px));
+      padding: 24px;
+      border: 1px solid var(--border);
+      border-radius: calc(var(--radius) + 2px);
+      background: var(--background);
+      color: var(--foreground);
+      box-shadow: 0 10px 38px rgba(0, 0, 0, .25);
+    }
+
+    dialog::backdrop {
+      background: rgba(0, 0, 0, .5);
+    }
+
+    dialog h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    dialog p.desc {
+      margin: 4px 0 16px;
+      color: var(--muted-foreground);
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    label {
+      font-weight: 500;
+      font-size: 14px;
+    }
+
+    input,
+    select {
+      height: 36px;
+      width: 100%;
+      padding: 0 12px;
+      font: inherit;
+      color: var(--foreground);
+      background: transparent;
+      border: 1px solid var(--input);
+      border-radius: calc(var(--radius) - 2px);
+    }
+
+    input:focus-visible,
+    select:focus-visible {
+      outline: none;
+      border-color: var(--ring);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 35%, transparent);
+    }
+
+    input:read-only {
+      background: var(--muted);
+      color: var(--muted-foreground);
+    }
+
+    select option {
+      background: var(--background);
+      color: var(--foreground);
+    }
+
+    .footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 20px;
+    }
+
+    .form-error {
+      color: var(--destructive);
+      font-size: 13px;
+      min-height: 18px;
+      margin: 0;
+    }
+
+    @media (max-width: 520px) {
+      .row {
+        grid-template-columns: 1fr;
+      }
+
+      header {
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Students</h1>
+        <p class="sub">Add, update and track student records.</p>
+      </div>
+      <button class="btn" id="addBtn" type="button">Add student</button>
+    </header>
+
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th>Student ID</th>
+            <th>Name</th>
+            <th>Birthdate</th>
+            <th>Course</th>
+            <th>Address</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p class="note" id="note" role="status"></p>
+  </div>
+
+  <dialog id="formDialog">
+    <form id="form" method="dialog" novalidate>
+      <h2 id="formTitle">Add student</h2>
+      <p class="desc" id="formDesc">Enter the student's details, then save.</p>
+      <div class="field"><label for="studentId">Student ID</label><input id="studentId" maxlength="30" required
+          autocomplete="off"></div>
+      <div class="field"><label for="name">Name</label><input id="name" maxlength="100" required autocomplete="off">
+      </div>
+      <div class="row">
+        <div class="field"><label for="birthdate">Birthdate</label><input id="birthdate" type="date" required></div>
+        <div class="field"><label for="status">Status</label>
+          <select id="status" required>
+            <option>Pending</option>
+            <option>Completed</option>
+          </select>
+        </div>
+      </div>
+      <div class="field"><label for="course">Course</label><input id="course" maxlength="100" required
+          autocomplete="off"></div>
+      <div class="field"><label for="address">Address</label><input id="address" maxlength="200" required
+          autocomplete="off"></div>
+      <p class="form-error" id="formError" role="alert"></p>
+      <div class="footer">
+        <button type="button" class="btn outline" id="cancelBtn">Cancel</button>
+        <button type="submit" class="btn" id="saveBtn">Add student</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="deleteDialog">
+    <h2>Delete student?</h2>
+    <p class="desc" id="deleteText"></p>
+    <div class="footer">
+      <button type="button" class="btn outline" id="deleteCancel">Cancel</button>
+      <button type="button" class="btn destructive" id="deleteConfirm">Delete</button>
+    </div>
+  </dialog>
+
+  <script>
+    (() => {
+      const $ = (s) => document.querySelector(s);
+      const LS_KEY = 'students';
+      const FIELDS = ['studentId', 'name', 'birthdate', 'course', 'address', 'status'];
+      let students = null;       // null until the first load finishes
+      let loadFailed = false;
+      let mode = 'remote';       // 'remote' = Supabase (shared), 'local' = this browser only
+      let editingId = null;      // null = adding
+      let deletingId = null;
+
+      const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const fmtDate = (iso) => {
+        const [y, m, d] = iso.split('-').map(Number);
+        return new Date(y, m - 1, d).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+      };
+      const sortList = (l) => l.sort((a, b) => a.studentId.localeCompare(b.studentId, undefined, { numeric: true }));
+      const localRead = () => { try { return JSON.parse(localStorage.getItem(LS_KEY)) || []; } catch { return []; } };
+      const localWrite = (l) => { try { localStorage.setItem(LS_KEY, JSON.stringify(l)); } catch { } };
+
+      function setNote(text, isError = false) {
+        const n = $('#note'); n.textContent = text; n.className = 'note' + (isError ? ' error' : '');
+      }
+
+      // ---------- Supabase settings (paste yours here) ----------
+      const SUPABASE_URL = 'https://asqsxgyykfmvyquafxzh.supabase.co/rest/v1/';
+      const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFzcXN4Z3l5a2ZtdnlxdWFmeHpoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxMjY5NDYsImV4cCI6MjExMTcwMjk0Nn0.RGXRVVa6PLq1GeKoVAfUfFTMDhptlKtrJeKJ6TRzUx0';
+      const configured = !SUPABASE_URL.includes('YOUR-') && !SUPABASE_KEY.includes('YOUR-');
+      const REST = SUPABASE_URL + '/rest/v1/students';
+
+      const toRow = (s) => ({ student_id: s.studentId, name: s.name, birthdate: s.birthdate, course: s.course, address: s.address, status: s.status });
+      const fromRow = (r) => ({ studentId: r.student_id, name: r.name, birthdate: r.birthdate, course: r.course, address: r.address, status: r.status });
+
+      // ---------- Data layer ----------
+      async function sb(method, query = '', body) {
+        const headers = { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' };
+        if (method !== 'GET') headers.Prefer = 'return=minimal';
+        let r;
+        try { r = await fetch(REST + query, { method, headers, body: body ? JSON.stringify(body) : undefined, cache: 'no-store' }); }
+        catch { throw new Error('Can’t reach the database. If it was idle, it may be waking up. Try again in a moment.'); }
+        if (!r.ok) {
+          let e = {}; try { e = await r.json(); } catch { }
+          if (e.code === '23505') throw new Error('Student ID already exists');
+          throw new Error(e.message || 'Something went wrong. Try again.');
+        }
+        return r;
+      }
+
+      async function load() {
+        if (!configured) {
+          mode = 'local'; students = sortList(localRead());
+          setNote('Local mode: records are saved only in this browser. Add your Supabase URL and key in index.html to share them.');
+          return render();
+        }
+        mode = 'remote';
+        try {
+          const r = await sb('GET', '?select=*');
+          students = sortList((await r.json()).map(fromRow)); loadFailed = false; setNote('');
+        } catch (err) { loadFailed = !students; setNote(err.message, true); }
+        render();
+      }
+
+      async function saveStudent(s, isEdit) {
+        if (mode === 'remote') {
+          if (isEdit) await sb('PATCH', '?student_id=eq.' + encodeURIComponent(s.studentId), toRow(s));
+          else await sb('POST', '', toRow(s));
+          return load();
+        }
+        const list = localRead();
+        const i = list.findIndex((x) => x.studentId === s.studentId);
+        if (!isEdit && i > -1) throw new Error('Student ID already exists');
+        if (i > -1) list[i] = s; else list.push(s);
+        localWrite(sortList(list)); students = list; render();
+      }
+
+      async function deleteStudent(id) {
+        if (mode === 'remote') { await sb('DELETE', '?student_id=eq.' + encodeURIComponent(id)); return load(); }
+        students = localRead().filter((x) => x.studentId !== id); localWrite(students); render();
+      }
+
+      // ---------- UI ----------
+      function render() {
+        const body = $('#rows');
+        if (!students) {
+          body.innerHTML = `<tr><td class="empty" colspan="7">${loadFailed ? 'Couldn’t load students.' : 'Loading students…'}</td></tr>`;
+          return;
+        }
+        if (!students.length) {
+          body.innerHTML = '<tr><td class="empty" colspan="7">No students yet. Select “Add student” to create the first record.</td></tr>';
+          return;
+        }
+        body.innerHTML = students.map((s) => `
+      <tr>
+        <td class="id">${esc(s.studentId)}</td>
+        <td>${esc(s.name)}</td>
+        <td>${esc(fmtDate(s.birthdate))}</td>
+        <td>${esc(s.course)}</td>
+        <td>${esc(s.address)}</td>
+        <td><span class="badge ${esc(s.status)}">${esc(s.status)}</span></td>
+        <td class="actions">
+          <button class="btn ghost" data-edit="${esc(s.studentId)}" type="button">Edit</button>
+          <button class="btn ghost danger" data-del="${esc(s.studentId)}" type="button">Delete</button>
+        </td>
+      </tr>`).join('');
+      }
+
+      function openForm(student) {
+        editingId = student ? student.studentId : null;
+        $('#form').reset();
+        $('#formError').textContent = '';
+        FIELDS.forEach((f) => { $('#' + f).value = student ? student[f] : (f === 'status' ? 'Pending' : ''); });
+        $('#studentId').readOnly = !!student;
+        $('#birthdate').max = new Date().toISOString().slice(0, 10);
+        $('#formTitle').textContent = student ? 'Edit student' : 'Add student';
+        $('#formDesc').textContent = student ? 'Update the details, then save your changes.' : 'Enter the student’s details, then save.';
+        $('#saveBtn').textContent = student ? 'Save changes' : 'Add student';
+        $('#formDialog').showModal();
+        (student ? $('#name') : $('#studentId')).focus();
+      }
+
+      $('#addBtn').onclick = () => openForm(null);
+      $('#cancelBtn').onclick = () => $('#formDialog').close();
+
+      $('#form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const s = {}; FIELDS.forEach((f) => { s[f] = $('#' + f).value.trim(); });
+        if (FIELDS.some((f) => !s[f])) { $('#formError').textContent = 'Please fill in every field.'; return; }
+        const btn = $('#saveBtn'); btn.disabled = true;
+        try { await saveStudent(s, editingId !== null); $('#formDialog').close(); }
+        catch (err) { $('#formError').textContent = err.message; }
+        finally { btn.disabled = false; }
+      });
+
+      $('#rows').addEventListener('click', (e) => {
+        const edit = e.target.closest('[data-edit]'), del = e.target.closest('[data-del]');
+        if (edit) openForm(students.find((s) => s.studentId === edit.dataset.edit));
+        if (del) {
+          const s = students.find((x) => x.studentId === del.dataset.del);
+          deletingId = s.studentId;
+          $('#deleteText').textContent = `This permanently removes ${s.name} (${s.studentId}). This can’t be undone.`;
+          $('#deleteDialog').showModal();
+        }
+      });
+
+      $('#deleteCancel').onclick = () => $('#deleteDialog').close();
+      $('#deleteConfirm').onclick = async () => {
+        try { await deleteStudent(deletingId); setNote(mode === 'local' ? $('#note').textContent : ''); }
+        catch (err) { setNote(err.message, true); }
+        $('#deleteDialog').close();
+      };
+
+      // Click on backdrop closes a dialog
+      document.querySelectorAll('dialog').forEach((d) => d.addEventListener('click', (e) => { if (e.target === d) d.close(); }));
+
+      // Keep shared data fresh when returning to the tab
+      document.addEventListener('visibilitychange', () => { if (!document.hidden && mode === 'remote' && !$('#formDialog').open) load(); });
+
+      render();
+      load();
+    })();
+  </script>
+</body>
+
+</html>
