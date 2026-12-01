@@ -318,6 +318,91 @@
         align-items: flex-start;
       }
     }
+
+    /* Phones: show each student as a card instead of a table row */
+    @media (max-width: 640px) {
+      .container {
+        padding: 24px 16px;
+      }
+
+      .card {
+        border: 0;
+        border-radius: 0;
+        overflow: visible;
+      }
+
+      table,
+      tbody {
+        display: block;
+        min-width: 0;
+      }
+
+      thead {
+        display: none;
+      }
+
+      tbody tr {
+        display: block;
+        padding: 12px 16px;
+        margin-bottom: 12px;
+        border: 1px solid var(--border);
+        border-radius: calc(var(--radius) + 4px);
+      }
+
+      tbody tr:hover {
+        background: transparent;
+      }
+
+      td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        padding: 6px 0;
+        border: 0;
+        text-align: right;
+        overflow-wrap: anywhere;
+      }
+
+      td::before {
+        content: attr(data-label);
+        flex-shrink: 0;
+        color: var(--muted-foreground);
+        font-weight: 500;
+        text-align: left;
+      }
+
+      td[data-label="Name"] {
+        font-weight: 600;
+      }
+
+      td.actions {
+        width: auto;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 8px;
+        padding-top: 12px;
+        border-top: 1px solid var(--border);
+      }
+
+      td.actions::before {
+        content: none;
+      }
+
+      td.actions .btn.ghost {
+        height: 36px;
+        border: 1px solid var(--input);
+      }
+
+      td.empty {
+        display: block;
+        text-align: center;
+      }
+
+      td.empty::before {
+        content: none;
+      }
+    }
   </style>
 </head>
 
@@ -481,12 +566,12 @@
         }
         body.innerHTML = students.map((s) => `
       <tr>
-        <td class="id">${esc(s.studentId)}</td>
-        <td>${esc(s.name)}</td>
-        <td>${esc(fmtDate(s.birthdate))}</td>
-        <td>${esc(s.course)}</td>
-        <td>${esc(s.address)}</td>
-        <td><span class="badge ${esc(s.status)}">${esc(s.status)}</span></td>
+        <td class="id" data-label="Student ID">${esc(s.studentId)}</td>
+        <td data-label="Name">${esc(s.name)}</td>
+        <td data-label="Birthdate">${esc(fmtDate(s.birthdate))}</td>
+        <td data-label="Course">${esc(s.course)}</td>
+        <td data-label="Address">${esc(s.address)}</td>
+        <td data-label="Status"><span class="badge ${esc(s.status)}">${esc(s.status)}</span></td>
         <td class="actions">
           <button class="btn ghost" data-edit="${esc(s.studentId)}" type="button">Edit</button>
           <button class="btn ghost danger" data-del="${esc(s.studentId)}" type="button">Delete</button>
